@@ -125,12 +125,16 @@ macro(configure_unix_libs)
   check_type_size(long SIZEOF_LONG)
   check_type_size(short SIZEOF_SHORT)
 
-  # pthread is used on both Linux and Mac
-  check_library_exists("pthread" pthread_create "" HAVE_PTHREAD)
-  if(HAVE_PTHREAD)
-    list(APPEND libs pthread)
+  # pthread is used on Linux; macOS has it in libSystem (no separate lib)
+  if(NOT APPLE)
+    check_library_exists("pthread" pthread_create "" HAVE_PTHREAD)
+    if(HAVE_PTHREAD)
+      list(APPEND libs pthread)
+    else()
+      message(FATAL_ERROR "Missing library: pthread")
+    endif()
   else()
-    message(FATAL_ERROR "Missing library: pthread")
+    set(HAVE_PTHREAD 1)
   endif()
 
   if(APPLE)
@@ -186,8 +190,15 @@ endmacro()
 #
 macro(configure_mac_libs)
 
+  # macOS has C++ runtime in dyld shared cache, not a standalone libc++.dylib
+  set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "" CACHE STRING "" FORCE)
+
+  # Use actual SDK path instead of empty CMAKE_OSX_SYSROOT
+  execute_process(COMMAND xcrun --show-sdk-path
+    OUTPUT_VARIABLE MACOS_SDK_PATH
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
   set(CMAKE_CXX_FLAGS
-      "--sysroot ${CMAKE_OSX_SYSROOT} ${CMAKE_CXX_FLAGS} -DGTEST_USE_OWN_TR1_TUPLE=1"
+      "--sysroot ${MACOS_SDK_PATH} ${CMAKE_CXX_FLAGS} -DGTEST_USE_OWN_TR1_TUPLE=1"
   )
 
   find_library(lib_ScreenSaver ScreenSaver)

@@ -1,3 +1,14 @@
+## About this fork
+Personal fork of a snapshot of symless/synergy-core (v1.20.5-dev, commit fa72a91a3),
+the upstream of which is no longer publicly available. Based on Deskflow (GPL-2.0).
+Not affiliated with or endorsed by Symless Ltd. "Synergy" is a trademark of Symless Ltd.
+
+## Changes
+- macOS: translate keys with the ASCII layout when a non-selectable IME layout
+  is active (port of deskflow PR #9792), fixes punctuation being dropped on
+  clients while a Chinese/Japanese input method is active on the server.
+- CMake: macOS build fixes (no standalone pthread/libc++, SDK sysroot).
+
 # Synergy
 
 [![CodeQL Analysis](https://github.com/symless/synergy/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/symless/synergy/actions/workflows/codeql-analysis.yml)
